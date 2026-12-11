@@ -1,0 +1,6 @@
+name = "human-instrumentality-project"
+version = "1.0.0"
+defaultTargets = ["HumanInstrumentalityProject"]
+
+[[lean_lib]]
+name = "HumanInstrumentalityProject"
