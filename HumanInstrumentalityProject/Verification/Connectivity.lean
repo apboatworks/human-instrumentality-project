@@ -28,10 +28,27 @@ theorem path_requires_open (d : x ≠ y) (h : Path (Bond s) x y) : OpenAt s x :=
   | nil => exact False.elim (d rfl)
   | cons e _ => exact e.1
 
+theorem field_isolates (hf : s.field x = true) (d : x ≠ y) : Separated s x y :=
+  fun path => Bool.noConfusion (hf.symm.trans (path_requires_open d path).1)
+
 theorem at_field_preserves_individuality (hf : s.field x = true)
-    (hb : s.form x = .body) : Individual s x := by
-  refine ⟨hb, fun y d path => ?_⟩
-  exact Bool.noConfusion (hf.symm.trans (path_requires_open d path).1)
+    (hb : s.form x = .body) : Individual s x :=
+  ⟨hb, fun _ => field_isolates hf⟩
+
+/-- Body status alone also suffices under the fluid-only bond rule. -/
+theorem individual_iff_body : Individual s x ↔ s.form x = .body := by
+  refine ⟨fun h => h.1, fun hb => ⟨hb, fun _ d path => ?_⟩⟩
+  cases hb.symm.trans (path_requires_open d path).2
+
+theorem sea_before_assembly (hs : Initial s) :
+    Dissolved (gaf (antiAT s)) ∧ Fluid (gaf (antiAT s)) ∧ ¬ SingleForm (gaf (antiAT s)) := by
+  refine ⟨fun _ => rfl, fun _ => rfl, fun one => ?_⟩
+  obtain ⟨a⟩ := hs.1.1
+  obtain ⟨b, d⟩ := hs.1.2 a
+  have path := one.2.2 a b
+  cases path with
+  | nil => exact d rfl
+  | cons e _ => exact Or.elim e.2.2 id id
 
 theorem initial_is_colony (h : Initial s) (a : H) : Individual s a :=
   at_field_preserves_individuality (h.2 a).1 (h.2 a).2.1

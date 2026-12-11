@@ -106,6 +106,18 @@ theorem collective_with_distress :
     (result true).plan.lonely left ∧ (result true).plan.alienated right :=
   ⟨chain_single true, fun _ _ => True.intro, rfl, rfl⟩
 
+/-- Change only the two independent report functions. -/
+theorem calm_counterpart :
+    ∃ t, Run readyScenario
+      { chain true with lonely := fun _ => False, alienated := fun _ => False }
+      (colony false) t ∧ SingleForm t ∧
+      Collective t ∧ ∀ a, ¬ t.plan.lonely a ∧ ¬ t.plan.alienated a := by
+  let p := { chain true with lonely := fun _ => False, alienated := fun _ => False }
+  refine ⟨outcome (colony false) p, run_iff.mpr ⟨scenario_ready, colony_initial false, rfl⟩,
+    ?_, fun _ _ => True.intro, fun _ => ⟨id, id⟩⟩
+  exact (outcome_criterion (colony_initial false)).mpr
+    ⟨fun _ => Nat.succ_pos _, (routing true).connected⟩
+
 theorem single_without_collective :
     ∃ p t, Run readyScenario p (colony false) t ∧ SingleForm t ∧ ¬ Collective t := by
   let p := { chain true with access := fun a b => b = a }

@@ -7,13 +7,17 @@ theorem sustained (a : H) (hr : p.renew a = true) (n : Nat) :
     fuel p a n = p.stock a := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [fuel, hr, ih]
+  | succ n ih =>
+    rw [fuel, hr, ih]
+    exact Nat.succ_sub_one _
 
 theorem depletion (a : H) (hr : p.renew a = false) (n : Nat) :
     fuel p a n = p.stock a - n := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [fuel, hr, ih, Nat.sub_sub]
+  | succ n ih =>
+    rw [fuel, hr, ih]
+    exact (Nat.sub_succ _ _).symm
 
 theorem finite_stock_is_mortal (a : H) (hr : s.plan.renew a = false) :
     Mortal s a :=
@@ -47,7 +51,7 @@ theorem assess_run (run : Run c p s t) (r : Routing p) (supply : ∀ a, 0 < p.st
   obtain ⟨down, sea⟩ := single_requires_dissolution hs.1 one
   refine ⟨ready_yields_tree hc, ⟨rfl, rfl⟩, one, down, sea,
     single_excludes_personal_survival hs.1 one, ?_⟩
-  rw [deathless_iff]
+  apply (deathless_iff _).trans
   exact ⟨fun h a => (h a).2, fun h a => ⟨supply a, h a⟩⟩
 
 /-- Feasibility and correctness for every assessed execution with these inputs. -/
@@ -66,7 +70,9 @@ theorem individual_existence_can_be_restored (run : Run c p s t)
       ¬ SingleForm (restore t choose) := by
   obtain ⟨_, hs, rfl⟩ := run_iff.mp run
   have ind : Individual (restore (outcome s p) choose) a :=
-    at_field_preserves_individuality (by simp [restore, yes]) (by simp [restore, yes])
+    at_field_preserves_individuality
+      (by unfold restore; dsimp only; rw [yes]; rfl)
+      (by unfold restore; dsimp only; rw [yes]; rfl)
   refine ⟨ind, one.2.1 a, rfl, rfl, fun h => ?_⟩
   obtain ⟨b, d⟩ := hs.1.2 a
   exact ind.2 b d (h.2.2 a b)

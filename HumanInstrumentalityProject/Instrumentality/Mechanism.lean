@@ -8,7 +8,9 @@ variable {H : Type}
 /-- I03. The operation name is interpretive. It does not create any seams. -/
 def antiAT (s : State H) : State H := { s with field := fun _ => false }
 
-def gaf (s : State H) : State H := { s with form := fun _ => .lcl }
+/-- No candidate seams from the old organization survive reduction (I02). -/
+def gaf (s : State H) : State H :=
+  { s with form := fun _ => .lcl, plan := { s.plan with seam := fun _ _ => False } }
 
 def integrate (s : State H) (p : Plan H) : State H := { s with plan := p }
 
