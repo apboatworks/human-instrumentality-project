@@ -1,6 +1,6 @@
 name = "human-instrumentality-project"
 version = "1.0.0"
-defaultTargets = ["HumanInstrumentalityProject"]
+defaultTargets = ["HumanInstrumentalityProject", "HumanInstrumentalityProject.Extensions.InformationTheory"]
 
 [[lean_lib]]
 name = "HumanInstrumentalityProject"
